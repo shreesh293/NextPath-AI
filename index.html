@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NexPath — Find the career that matches your vibe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ────────────────────────────────────────────
+   RESET & BASE
+──────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',sans-serif;
+  background:#F3EFE6;
+  color:#2F3429;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;border:none;background:none;font-family:'Inter',sans-serif}
+img{max-width:100%;display:block}
+
+/* ────────────────────────────────────────────
+   CSS VARIABLES
+──────────────────────────────────────────── */
+:root{
+  --primary:#6F7F5B;
+  --primary-dk:#556346;
+  --primary-lt:#8A9E6E;
+  --bg:#F3EFE6;
+  --card:#FFFFFF;
+  --text:#2F3429;
+  --muted:#4B4B4B;
+  --selected:#E3EBD9;
+  --grid:#D7DED2;
+  --gold:#E6C86A;
+  --sand:#E5B892;
+  --mist:#C7D8D6;
+  --border:#E5E2D8;
+  --shadow:0 4px 24px rgba(47,52,41,.08);
+  --shadow-hover:0 10px 36px rgba(47,52,41,.14);
+  --radius:20px;
+  --radius-sm:14px;
+  --transition:.22s ease;
+}
+
+/* ────────────────────────────────────────────
+   SCREEN SYSTEM
+──────────────────────────────────────────── */
+.screen{display:none;min-height:100vh;animation:screenIn .4s ease}
+.screen.active{display:block}
+@keyframes screenIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ────────────────────────────────────────────
+   NAVBAR
+──────────────────────────────────────────── */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(243,239,230,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:16px 24px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.nav-logo{
+  font-family:'Playfair Display',serif;
+  font-size:1.3rem;font-weight:600;letter-spacing:-.01em;
+  color:var(--text);
+}
+.nav-logo span{color:#6e9839}
+.nav-links{display:flex;align-items:center;gap:24px}
+.nav-link{
+  font-size:.875rem;font-weight:500;color:var(--muted);
+  transition:color var(--transition);
+}
+.nav-link:hover{color:var(--text)}
+.nav-cta{
+  background:#6e9839;color:#fff;
+  border-radius:999px;padding:8px 20px;
+  font-size:.875rem;font-weight:500;
+  transition:background var(--transition),transform var(--transition),box-shadow var(--transition);
+}
+.nav-cta:hover{background:var(--primary-dk);transform:translateY(-2px);box-shadow:0 6px 18px rgba(111,127,91,.35)}
+.nav-cta:active{transform:translateY(0)}
+
+/* ────────────────────────────────────────────
+   BUTTONS
+──────────────────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'Inter',sans-serif;font-weight:500;font-size:.95rem;
+  border-radius:999px;padding:12px 28px;min-height:44px;
+  cursor:pointer;border:none;
+  transition:background var(--transition),transform var(--transition),box-shadow var(--transition);
+}
+.btn-primary{background:#6e9839;color:#fff}
+.btn-primary:hover{background:var(--primary-dk);transform:translateY(-2px);box-shadow:0 8px 24px rgba(111,127,91,.35)}
+.btn-primary:active{transform:translateY(0);box-shadow:none}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed;pointer-events:none}
+.btn-outline{background:transparent;color:var(--primary);border:1.5px solid var(--primary)}
+.btn-outline:hover{background:var(--selected);transform:translateY(-2px)}
+.btn-outline:active{transform:translateY(0)}
+.btn-ghost{background:transparent;color:var(--muted);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:#F0EDE6;transform:translateY(-2px)}
+.btn-lg{padding:14px 36px;font-size:1.05rem}
+
+/* ────────────────────────────────────────────
+   CARDS
+──────────────────────────────────────────── */
+.card{
+  background:var(--card);border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  transition:box-shadow var(--transition),transform var(--transition);
+}
+.card-hover:hover{box-shadow:var(--shadow-hover);transform:translateY(-3px)}
+
+/* ────────────────────────────────────────────
+   SECTION LABEL
+──────────────────────────────────────────── */
+.label{
+  font-size:.72rem;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--primary);
+  display:block;margin-bottom:8px;
+}
+
+/* ────────────────────────────────────────────
+   LANDING PAGE
+──────────────────────────────────────────── */
+#screen-landing{background:var(--bg)}
+
+/* Hero */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:100px 24px 60px;text-align:center;position:relative;overflow:hidden;
+}
+.hero-blob{
+  position:absolute;border-radius:50%;pointer-events:none;filter:blur(70px);
+  animation:blobFloat 6s ease-in-out infinite alternate;
+}
+@keyframes blobFloat{from{transform:translateY(0) scale(1)}to{transform:translateY(-18px) scale(1.04)}}
+
+/* Hero sparkle dots */
+.hero-sparkle{
+  position:absolute;border-radius:50%;pointer-events:none;
+  animation:sparklePulse 3s ease-in-out infinite;
+}
+@keyframes sparklePulse{
+  0%,100%{opacity:.15;transform:scale(1)}
+  50%{opacity:.6;transform:scale(1.4)}
+}
+/* Hero sparkle star glyphs */
+.hero-sparkle-star{
+  position:absolute;pointer-events:none;
+  font-size:.85rem;color:var(--primary);opacity:.3;
+  animation:starTwinkle 2.5s ease-in-out infinite;
+}
+@keyframes starTwinkle{
+  0%,100%{opacity:.15;transform:scale(1) rotate(0deg)}
+  50%{opacity:.55;transform:scale(1.2) rotate(18deg)}
+}
+/* Hero floating trait cards */
+.hero-float-card{
+  position:absolute;
+  background:rgba(255,255,255,0.88);
+  border:1px solid #E5E2D8;border-radius:12px;
+  padding:10px 14px;display:flex;align-items:center;gap:10px;
+  pointer-events:none;backdrop-filter:blur(10px);
+  box-shadow:0 4px 20px rgba(47,52,41,.08);
+  animation:cardFloat 5s ease-in-out infinite alternate;
+  z-index:1;
+}
+@keyframes cardFloat{
+  from{transform:translateY(0) rotate(-0.8deg)}
+  to{transform:translateY(-14px) rotate(0.8deg)}
+}
+/* Hide float cards on small screens */
+@media(max-width:900px){.hero-float-card{display:none}}
+/* Hero path SVG */
+.hero-path-svg{
+  position:absolute;bottom:12%;left:50%;transform:translateX(-50%);
+  width:min(700px,90%);pointer-events:none;opacity:.7;
+  animation:pathPulse 4s ease-in-out infinite alternate;
+}
+@keyframes pathPulse{from{opacity:.5}to{opacity:.85}}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--selected);color:var(--primary);
+  border:1px solid #C5D4B5;border-radius:999px;
+  padding:6px 16px;font-size:.8rem;font-weight:600;
+  margin-bottom:28px;animation:fadeUp .5s ease both;
+}
+.hero-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(3.2rem,9vw,6rem);font-weight:700;
+  color:var(--text);line-height:1;letter-spacing:-.025em;
+  margin-bottom:16px;animation:fadeUp .5s .1s ease both;
+}
+.hero-title .accent{color:#6e9839}
+.hero-sub{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.2rem,3vw,1.7rem);color:var(--muted);
+  margin-bottom:18px;animation:fadeUp .5s .18s ease both;
+  max-width:560px;line-height:1.5;
+}
+.hero-desc{
+  font-size:.95rem;color:var(--muted);line-height:1.75;
+  max-width:420px;margin-bottom:36px;
+  animation:fadeUp .5s .26s ease both;
+}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;animation:fadeUp .5s .34s ease both}
+.hero-stats{
+  display:flex;gap:40px;flex-wrap:wrap;justify-content:center;
+  margin-top:56px;animation:fadeUp .5s .42s ease both;
+}
+.stat-item{text-align:center}
+.stat-val{
+  font-family:'Playfair Display',serif;font-size:2rem;
+  font-weight:700;color:var(--primary);display:block;
+}
+.stat-lbl{font-size:.8rem;color:var(--muted)}
+
+/* Sections */
+.section-center{text-align:center}
+.section-title{
+  font-family:'Playfair Display',serif;font-weight:700;
+  font-size:clamp(1.8rem,4vw,2.6rem);color:var(--text);
+  margin-bottom:14px;line-height:1.2;
+}
+.section-sub{font-size:.95rem;color:var(--muted);line-height:1.75;max-width:500px;margin:0 auto 48px}
+
+/* Problem cards grid — strict 2×2 symmetrical layout */
+.cards-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:18px;
+  margin-top:8px;
+}
+@media(max-width:600px){.cards-grid{grid-template-columns:1fr}}
+.prob-card{padding:24px;display:flex;flex-direction:column;gap:12px}
+.prob-icon{font-size:1.8rem}
+.prob-title{font-family:'Playfair Display',serif;font-weight:600;font-size:1.05rem;color:var(--text)}
+.prob-desc{font-size:.875rem;color:var(--muted);line-height:1.7}
+
+/* How it works */
+.how-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+.how-card{padding:28px 24px;display:flex;flex-direction:column;gap:14px;position:relative}
+.how-step{
+  width:44px;height:44px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:.9rem;
+}
+.how-title{font-family:'Playfair Display',serif;font-weight:600;font-size:1.05rem;color:var(--text)}
+.how-desc{font-size:.875rem;color:var(--muted);line-height:1.7}
+
+/* Career pills */
+.careers-wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.career-pill{
+  background:#fff;border:1px solid var(--border);
+  border-radius:999px;padding:8px 18px;
+  font-size:.875rem;color:var(--text);
+  box-shadow:0 2px 8px rgba(47,52,41,.05);
+  transition:transform var(--transition),box-shadow var(--transition);
+}
+.career-pill:hover{transform:scale(1.04);box-shadow:0 4px 14px rgba(47,52,41,.1)}
+
+/* Final CTA band */
+.cta-band{
+  background:linear-gradient(135deg,#E3EBD9 0%,#EBF3E1 55%,#F3EFE6 100%);
+  padding:80px 24px;text-align:center;
+}
+
+/* About section */
+.about-story{
+  background:linear-gradient(135deg,#E3EBD9 0%,#EBF3E1 55%,#F3EFE6 100%);
+  border:1.5px solid #C5D4B5;border-radius:var(--radius);
+  padding:40px 36px;position:relative;overflow:hidden;
+}
+.team-wrap{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.team-member{
+  display:flex;align-items:center;gap:10px;
+  background:#fff;border:1px solid var(--border);
+  border-radius:12px;padding:10px 16px;
+}
+.team-avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:#6e9839;color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:600;font-size:.85rem;flex-shrink:0;
+}
+.team-name{font-size:.875rem;font-weight:600;color:var(--text)}
+.team-role{font-size:.75rem;color:var(--muted)}
+
+/* Footer */
+.footer{
+  padding:28px 24px;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:12px;font-size:.85rem;color:var(--muted);
+  background:var(--bg);max-width:none;
+}
+.footer-logo{font-family:'Playfair Display',serif;font-weight:600;font-size:1rem;color:var(--text)}
+.footer-logo span{color:var(--primary)}
+.footer-links{display:flex;gap:20px}
+.footer-link{color:var(--muted);transition:color var(--transition)}
+.footer-link:hover{color:var(--text)}
+
+/* ────────────────────────────────────────────
+   QUIZ PAGE
+──────────────────────────────────────────── */
+#screen-quiz{
+  background-color:var(--bg);
+  background-image:
+    repeating-linear-gradient(0deg,transparent,transparent 39px,var(--grid) 39px,var(--grid) 40px),
+    repeating-linear-gradient(90deg,transparent,transparent 39px,var(--grid) 39px,var(--grid) 40px);
+  min-height:100vh;flex-direction:column;
+  align-items:center;justify-content:flex-start;
+  padding:100px 16px 80px;
+  position:relative;
+}
+#screen-quiz.active{display:flex}
+/* Gradient fade at top of grid — softens the abrupt start */
+#screen-quiz::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:120px;
+  background:linear-gradient(to bottom, var(--bg) 0%, transparent 100%);
+  pointer-events:none;z-index:2;
+}
+/* Gradient fade at bottom of grid — softens the abrupt end */
+#screen-quiz::after{
+  content:'';
+  position:absolute;bottom:0;left:0;right:0;height:100px;
+  background:linear-gradient(to top, var(--bg) 0%, transparent 100%);
+  pointer-events:none;z-index:2;
+}
+/* Top decorative separator line */
+.quiz-top-sep{
+  width:100%;max-width:720px;display:flex;align-items:center;gap:12px;
+  margin-bottom:28px;position:relative;z-index:3;
+}
+.quiz-top-sep-line{flex:1;height:1px;background:linear-gradient(to right,transparent,var(--grid),transparent)}
+.quiz-top-sep-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--primary);opacity:.5;flex-shrink:0;
+}
+/* Bottom decorative element */
+.quiz-bottom-sep{
+  width:100%;max-width:720px;display:flex;align-items:center;justify-content:center;gap:6px;
+  margin-top:24px;position:relative;z-index:3;opacity:.5;
+}
+.quiz-bottom-sep span{
+  width:5px;height:5px;border-radius:50%;background:var(--primary);display:inline-block;
+}
+.quiz-bottom-sep span:nth-child(2){width:3px;height:3px;opacity:.6}
+.quiz-bottom-sep span:nth-child(3){width:5px;height:5px}
+/* Ensure quiz card sits above pseudo-element overlays */
+.quiz-card,.quiz-header,.trait-tracker{position:relative;z-index:3}
+.quiz-header{text-align:center;margin-bottom:28px}
+.quiz-label{font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--primary)}
+.quiz-desc{font-size:.875rem;color:var(--muted);margin-top:4px}
+
+.quiz-card{
+  background:#fff;border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:36px 40px;width:100%;max-width:720px;
+}
+
+/* Progress */
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.progress-label{font-size:.78rem;font-weight:600;color:var(--primary)}
+.progress-pct{font-size:.75rem;color:var(--muted)}
+.progress-track{height:6px;background:#EAE6DA;border-radius:999px;overflow:hidden;margin-bottom:24px}
+.progress-fill{height:100%;background:#6e9839;border-radius:999px;transition:width .45s cubic-bezier(.16,1,.3,1)}
+
+/* Trait badge */
+.trait-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  border-radius:999px;padding:5px 14px;font-size:.72rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:20px;
+}
+
+/* Question */
+.question-wrap{transition:opacity .3s ease,transform .3s ease}
+.question-wrap.fade-out{opacity:0;transform:translateY(-8px)}
+.question-wrap.fade-in{opacity:0;transform:translateY(8px);animation:qIn .3s ease forwards}
+@keyframes qIn{to{opacity:1;transform:translateY(0)}}
+
+.question-text{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.15rem,2.8vw,1.45rem);
+  color:var(--text);line-height:1.55;
+  margin-bottom:28px;
+}
+
+/* Answer options */
+.answers-list{display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+.answer-opt{
+  background:#FAF8F2;border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);padding:16px 20px;
+  cursor:pointer;display:flex;align-items:center;gap:14px;
+  transition:background var(--transition),border-color var(--transition),transform var(--transition),box-shadow var(--transition);
+  user-select:none;min-height:52px;
+}
+.answer-opt:hover{background:#F0EEE5;transform:translateX(4px);box-shadow:2px 2px 12px rgba(47,52,41,.06)}
+.answer-opt.selected{background:var(--selected);border-color:var(--primary)}
+.answer-opt.selected .opt-radio{border-color:var(--primary);background:#6e9839}
+.answer-opt.selected .opt-radio::after{display:block}
+.opt-radio{
+  width:20px;height:20px;border-radius:50%;border:2px solid #C8C4BC;
+  flex-shrink:0;position:relative;transition:all var(--transition);
+}
+.opt-radio::after{
+  content:'';display:none;
+  width:8px;height:8px;background:#fff;border-radius:50%;
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+}
+.opt-label{font-size:.9rem;font-weight:500;color:var(--muted)}
+.answer-opt.selected .opt-label{color:var(--text)}
+
+/* Quiz nav */
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;padding-top:20px;border-top:1px solid #EAE6DA}
+
+/* Trait tracker */
+.trait-tracker{
+  display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
+  margin-top:20px;max-width:720px;width:100%;
+}
+.trait-pill{
+  padding:6px 14px;border-radius:999px;font-size:.72rem;font-weight:600;
+  border:1px solid var(--border);background:#FAF8F2;color:var(--muted);
+  transition:all .3s ease;
+}
+.trait-pill.active{border:none}
+.trait-pill.done{opacity:.6}
+
+/* ────────────────────────────────────────────
+   ANALYZING SCREEN
+──────────────────────────────────────────── */
+#screen-analyzing{
+  background:var(--bg);
+  flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:40px 24px;
+}
+#screen-analyzing.active{display:flex}
+.analyzing-orb{position:relative;width:96px;height:96px;margin-bottom:44px}
+.orb-ring{
+  position:absolute;border-radius:50%;
+  border:2px solid var(--primary);
+  animation:orbPulse 2s ease-out infinite;
+}
+.orb-r1{width:96px;height:96px;top:0;left:0;opacity:.4}
+.orb-r2{width:72px;height:72px;top:12px;left:12px;opacity:.55;animation-delay:.4s}
+.orb-r3{width:48px;height:48px;top:24px;left:24px;opacity:.7;animation-delay:.8s}
+.orb-center{
+  position:absolute;width:32px;height:32px;border-radius:50%;
+  background:var(--primary);top:32px;left:32px;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-family:'Playfair Display',serif;font-weight:700;font-size:.9rem;
+}
+@keyframes orbPulse{
+  0%{transform:scale(.9);opacity:.6}
+  70%{transform:scale(1.3);opacity:0}
+  100%{transform:scale(.9);opacity:0}
+}
+.analyzing-msg{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1rem,2.5vw,1.2rem);color:var(--text);
+  min-height:1.8em;margin-bottom:16px;
+  transition:opacity .35s ease;
+}
+.analyzing-msg.fade{opacity:0}
+.dots-wrap{display:flex;gap:10px;margin-bottom:36px;justify-content:center}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--primary);animation:dotBounce 1.4s infinite ease-in-out}
+.dot:nth-child(2){animation-delay:.18s}
+.dot:nth-child(3){animation-delay:.36s}
+@keyframes dotBounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}
+.analyzing-progress-track{width:220px;height:6px;background:#DDD9CF;border-radius:999px;overflow:hidden;margin:0 auto}
+.analyzing-progress-fill{height:100%;width:0;background:var(--primary);border-radius:999px;transition:width .12s linear}
+.analyzing-pct{font-size:.78rem;color:var(--muted)}
+.analyzing-pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:28px;opacity:.65}
+
+/* ────────────────────────────────────────────
+   RESULTS PAGE
+──────────────────────────────────────────── */
+#screen-results{background:var(--bg)}
+#screen-results.active{display:block}
+
+/* Top career card */
+.top-career-card{
+  position:relative;overflow:hidden;border-radius:var(--radius);
+  padding:36px 40px;margin-bottom:28px;
+  background:linear-gradient(135deg,#E3EBD9 0%,#EBF3E1 50%,#F3EFE6 100%);
+  border:1.5px solid #C5D4B5;
+}
+.top-career-blob{
+  position:absolute;top:-40px;right:-40px;width:180px;height:180px;
+  border-radius:50%;background:var(--primary);opacity:.12;filter:blur(50px);
+  pointer-events:none;
+}
+.career-vibe-label{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--primary);margin-bottom:10px}
+.top-career-info{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.top-career-emoji{font-size:3rem;line-height:1}
+.top-career-name{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,4vw,2.3rem);font-weight:700;color:var(--text);margin-bottom:6px}
+.top-career-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.field-badge{
+  background:#6e9839;color:#fff;
+  border-radius:999px;padding:4px 12px;font-size:.72rem;font-weight:600;
+}
+.match-score{font-size:.9rem;font-weight:700;color:var(--primary)}
+.top-career-desc{font-size:.95rem;color:#3A3D34;line-height:1.75;max-width:640px;margin-bottom:18px}
+.compat-bar-wrap{display:flex;align-items:center;gap:12px;max-width:360px}
+.compat-label{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.compat-track{flex:1;height:6px;background:#C5D4B5;border-radius:999px;overflow:hidden}
+.compat-fill{height:100%;background:#6e9839;border-radius:999px;width:0;transition:width 1.2s cubic-bezier(.16,1,.3,1) .6s}
+.compat-pct{font-size:.8rem;font-weight:700;color:#6e9839}
+
+/* Tabs */
+.tabs-wrap{display:flex;gap:4px;padding:4px;background:#E8E4DB;border-radius:999px;margin-bottom:28px;width:fit-content}
+.tab-btn{
+  padding:8px 22px;border-radius:999px;font-size:.875rem;font-weight:500;
+  color:var(--muted);background:transparent;border:none;cursor:pointer;
+  transition:all var(--transition);min-height:38px;
+}
+.tab-btn.active{background:#fff;color:var(--text);box-shadow:0 2px 8px rgba(47,52,41,.08)}
+
+/* Tab panels */
+.tab-panel{display:none;animation:screenIn .35s ease}
+.tab-panel.active{display:block}
+
+/* Trait section */
+.traits-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:28px}
+.trait-card{padding:24px 20px;display:flex;flex-direction:column;align-items:center;gap:14px;transition:box-shadow var(--transition),transform var(--transition)}
+.trait-card:hover{box-shadow:var(--shadow-hover);transform:translateY(-3px)}
+
+/* SVG ring */
+.ring-wrap{position:relative;width:110px;height:110px}
+.ring-wrap svg{overflow:visible}
+.ring-track{fill:none;stroke:#EAE6DA;stroke-width:9}
+.ring-fill{fill:none;stroke-width:9;stroke-linecap:round;transform:rotate(-90deg);transform-origin:55px 55px;transition:stroke-dashoffset 1.1s cubic-bezier(.16,1,.3,1) .3s}
+.ring-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.ring-icon{font-size:.85rem;margin-bottom:2px}
+.ring-pct{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;color:var(--text);line-height:1}
+.trait-card-label{font-family:'Playfair Display',serif;font-weight:600;font-size:1rem;color:var(--text);text-align:center}
+.trait-band{
+  font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:3px 10px;border-radius:999px;margin-bottom:4px;
+}
+.trait-desc{font-size:.78rem;color:var(--muted);line-height:1.6;text-align:center;max-width:165px}
+
+/* Trait overview bars */
+.overview-card{padding:28px 32px}
+.overview-title{font-family:'Playfair Display',serif;font-weight:600;font-size:1.1rem;color:var(--text);margin-bottom:22px}
+.overview-row{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.overview-label{width:130px;font-size:.875rem;font-weight:500;color:var(--text);flex-shrink:0}
+.overview-track{flex:1;height:10px;background:#EAE6DA;border-radius:999px;overflow:hidden}
+.overview-fill{height:100%;border-radius:999px;width:0;transition:width 1s cubic-bezier(.16,1,.3,1)}
+.overview-pct{width:36px;text-align:right;font-size:.875rem;font-weight:600;color:var(--muted);flex-shrink:0}
+
+/* Career matches */
+.matches-card{padding:28px 32px;margin-bottom:16px}
+.matches-title{font-family:'Playfair Display',serif;font-weight:600;font-size:1.1rem;color:var(--text);margin-bottom:22px}
+.match-row{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.match-info{width:170px;flex-shrink:0;display:flex;align-items:center;gap:8px}
+.match-emoji{font-size:1.2rem}
+.match-name{font-size:.875rem;font-weight:500;color:var(--text);line-height:1.3}
+.match-field{font-size:.72rem;color:var(--muted)}
+.match-track{flex:1;height:28px;background:#EAE6DA;border-radius:999px;overflow:hidden;position:relative}
+.match-fill{
+  height:100%;border-radius:999px;
+  display:flex;align-items:center;justify-content:flex-end;padding-right:10px;
+  width:0;transition:width 1.2s cubic-bezier(.16,1,.3,1);
+}
+.match-fill-label{font-size:.75rem;font-weight:600}
+.match-score-label{width:40px;text-align:right;font-size:.875rem;font-weight:700;color:var(--muted);flex-shrink:0}
+
+/* All careers grid */
+.all-careers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:16px}
+.career-item{
+  padding:18px 20px;display:flex;align-items:flex-start;gap:12px;cursor:pointer;
+  transition:all var(--transition);
+}
+.career-item:hover{box-shadow:var(--shadow-hover);transform:translateY(-3px)}
+.career-item.top-match{border:1.5px solid #C5D4B5 !important}
+.ci-emoji{font-size:1.6rem;flex-shrink:0;margin-top:2px}
+.ci-name{font-family:'Playfair Display',serif;font-weight:600;font-size:.95rem;color:var(--text);margin-bottom:2px}
+.ci-field{font-size:.72rem;color:var(--muted);margin-bottom:8px}
+.ci-bar-track{height:4px;background:#EAE6DA;border-radius:999px;overflow:hidden;margin-bottom:4px}
+.ci-bar-fill{height:100%;border-radius:999px;background:var(--primary);width:0;transition:width 1s ease .4s}
+.ci-score{font-size:.75rem;font-weight:700;color:var(--primary)}
+
+/* Roadmap tab */
+.career-selector-wrap{margin-bottom:22px}
+.career-selector-label{font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.08em}
+.career-selector-pills{display:flex;flex-wrap:wrap;gap:8px}
+.cs-pill{
+  display:flex;align-items:center;gap:6px;
+  padding:7px 14px;border-radius:999px;font-size:.82rem;font-weight:500;
+  background:#fff;border:1px solid var(--border);color:var(--text);cursor:pointer;
+  transition:all var(--transition);
+}
+.cs-pill:hover{background:var(--selected)}
+.cs-pill.active{background:var(--primary);color:#fff;border-color:transparent}
+
+.roadmap-card{padding:32px 36px}
+.roadmap-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:32px}
+.roadmap-title{font-family:'Playfair Display',serif;font-size:clamp(1.3rem,3vw,1.7rem);font-weight:700;color:var(--text)}
+.roadmap-sub{font-size:.875rem;color:var(--muted);margin-top:6px}
+.roadmap-career-badge{
+  display:flex;align-items:center;gap:8px;
+  background:var(--selected);border:1px solid #C5D4B5;
+  border-radius:999px;padding:8px 16px;flex-shrink:0;
+}
+.roadmap-career-badge span{font-size:.875rem;font-weight:600;color:#4A5E34}
+
+/* Roadmap steps */
+.roadmap-steps{}
+.rm-step{
+  display:flex;gap:18px;
+  opacity:0;transform:translateY(16px);
+  transition:opacity .5s ease,transform .5s ease;
+}
+.rm-step.visible{opacity:1;transform:translateY(0)}
+.rm-spine{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.rm-node{
+  width:40px;height:40px;border-radius:50%;
+  background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:.875rem;flex-shrink:0;
+  box-shadow:0 0 0 5px var(--selected);
+  transition:transform var(--transition),box-shadow var(--transition);
+}
+.rm-step:hover .rm-node{transform:scale(1.1);box-shadow:0 0 0 7px var(--selected)}
+.rm-line{flex:1;width:2px;background:linear-gradient(to bottom,var(--primary),#A0B885);margin:6px 0;min-height:28px}
+.rm-content{padding-bottom:32px}
+.rm-title{font-family:'Playfair Display',serif;font-weight:600;font-size:1rem;color:var(--text);margin-bottom:4px}
+.rm-desc{font-size:.85rem;color:var(--muted);line-height:1.65}
+.rm-exam{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#FDF5DF;color:#8B6914;
+  border:1px solid var(--gold);
+  border-radius:999px;padding:5px 12px;
+  font-size:.75rem;font-weight:600;margin-top:8px;
+}
+
+/* Roadmap footer */
+.roadmap-footer{padding-top:20px;border-top:1px solid #EAE6DA;font-size:.82rem;color:var(--muted);margin-top:4px}
+
+/* Actions */
+.results-actions{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:44px}
+
+/* ────────────────────────────────────────────
+   EDITORIAL SECTION CONTAINERS
+──────────────────────────────────────────── */
+/* Tight section padding */
+.section{padding:56px 24px;max-width:1000px;margin:0 auto}
+
+/* Soft container block — wraps major content groups */
+.sec-block{
+  background:#FDFCF9;
+  border-radius:24px;
+  padding:44px 48px;
+  box-shadow:0 2px 18px rgba(47,52,41,.055);
+  border:1px solid rgba(213,208,196,.6);
+  position:relative;overflow:hidden;
+}
+@media(max-width:640px){.sec-block{padding:28px 20px;border-radius:18px}}
+
+/* Alternating band background for visual rhythm */
+.sec-band{background:#EDEAE0;padding:72px 0}
+.sec-band-inner{max-width:1000px;margin:0 auto;padding:0 24px}
+
+/* Section divider — thin gradient rule */
+.sec-divider{
+  display:block;width:60%;height:1px;
+  background:linear-gradient(to right,transparent,#D7DED2 40%,#D7DED2 60%,transparent);
+  border:none;margin:0 auto;
+}
+.sec-divider-tight{margin:4px auto}
+
+/* Decorative sparkle row between sections */
+.sec-ornament{
+  display:flex;align-items:center;justify-content:center;
+  gap:10px;margin:32px 0;opacity:.55;
+}
+.sec-ornament-dot{width:4px;height:4px;border-radius:50%;background:var(--primary)}
+.sec-ornament-dash{width:28px;height:1px;background:var(--grid)}
+.sec-ornament-star{font-size:.7rem;color:var(--primary)}
+
+/* Editorial heading with decorative underline */
+.heading-lined{
+  position:relative;
+  display:inline-block;
+  padding-bottom:12px;
+}
+.heading-lined::after{
+  content:'';position:absolute;
+  bottom:0;left:0;
+  width:40px;height:2.5px;
+  background:var(--primary);border-radius:999px;
+}
+.heading-lined-center::after{left:50%;transform:translateX(-50%)}
+
+/* ────────────────────────────────────────────
+   ANALYZING SCREEN — CARD WRAPPER
+──────────────────────────────────────────── */
+.analyzing-card{
+  background:#fff;border-radius:24px;
+  padding:32px 40px;
+  box-shadow:0 6px 36px rgba(47,52,41,.09);
+  border:1px solid rgba(213,208,196,.5);
+  display:flex;flex-direction:column;align-items:center;
+  max-width:440px;width:100%;text-align:center;
+  position:relative;overflow:hidden;
+}
+.analyzing-card::before{
+  content:'';position:absolute;
+  top:-60px;right:-60px;width:180px;height:180px;
+  border-radius:50%;background:var(--primary);
+  opacity:.06;filter:blur(50px);pointer-events:none;
+}
+@media(max-width:640px){.analyzing-card{padding:28px 20px;border-radius:20px}}
+
+/* Done state */
+.analyzing-done{
+  display:none;flex-direction:column;align-items:center;gap:14px;
+  animation:fadeUp .45s ease both;
+}
+.analyzing-done.show{display:flex}
+.done-check{
+  width:56px;height:56px;border-radius:50%;
+  background:var(--selected);border:2px solid #C5D4B5;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;
+  animation:checkPop .4s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes checkPop{
+  from{transform:scale(0);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+.done-msg{
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem;font-weight:600;color:var(--text);
+  line-height:1.5;
+}
+.done-sub{font-size:.85rem;color:var(--muted)}
+
+/* ────────────────────────────────────────────
+   RESULTS CONTAINER IMPROVEMENTS
+──────────────────────────────────────────── */
+.results-wrap{max-width:1000px;margin:0 auto;padding:72px 20px 60px}
+
+/* Results header editorial style */
+.results-header{
+  text-align:center;margin-bottom:32px;
+  padding:40px 32px 32px;
+  background:#FDFCF9;border-radius:20px;
+  box-shadow:0 2px 16px rgba(47,52,41,.05);
+  border:1px solid rgba(213,208,196,.5);
+}
+.results-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2rem,5vw,2.8rem);font-weight:700;
+  color:var(--text);margin-bottom:10px;
+  position:relative;display:inline-block;padding-bottom:14px;
+}
+.results-title::after{
+  content:'';position:absolute;
+  bottom:0;left:50%;transform:translateX(-50%);
+  width:48px;height:2.5px;
+  background:var(--primary);border-radius:999px;
+}
+
+/* ────────────────────────────────────────────
+   FADE ANIMATIONS
+──────────────────────────────────────────── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .5s ease both}
+
+/* ────────────────────────────────────────────
+   RESPONSIVE
+──────────────────────────────────────────── */
+@media(max-width:640px){
+  .nav-links{display:none}
+  .quiz-card{padding:24px 18px}
+  .top-career-card{padding:24px 20px}
+  .overview-label{width:100px}
+  .match-info{width:130px}
+  .roadmap-card{padding:24px 18px}
+  .overview-card,.matches-card{padding:22px 18px}
+  .results-actions{flex-direction:column;align-items:center}
+  .tabs-wrap{width:100%;justify-content:center}
+  .tab-btn{padding:8px 14px;font-size:.8rem}
+  .results-header{padding:28px 20px 24px}
+}
+@media(max-width:480px){
+  .hero-stats{gap:24px}
+  .section{padding:40px 16px}
+  .match-info{width:110px}
+  .match-info .match-field{display:none}
+}
+
+/* ────────────────────────────────────────────
+   SCROLLBAR
+──────────────────────────────────────────── */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#C5C0B4;border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     NAVBAR (shared)
+══════════════════════════════════════════ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">Nex<span>Path</span></div>
+  <div class="nav-links">
+    <a class="nav-link" href="#" onclick="showScreen('landing');scrollToSection('about');return false">About</a>
+    <button class="nav-cta" onclick="showScreen('quiz')">Take the Quiz</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     SCREEN: LANDING
+══════════════════════════════════════════ -->
+<div id="screen-landing" class="screen active">
+
+  <!-- HERO -->
+  <section class="hero">
+    <!-- Blobs -->
+    <div class="hero-blob" style="width:280px;height:280px;background:#E6C86A;top:6%;right:-3%;opacity:.2"></div>
+    <div class="hero-blob" style="width:220px;height:220px;background:#C7D8D6;bottom:14%;left:-4%;opacity:.18;animation-delay:2.2s"></div>
+    <div class="hero-blob" style="width:180px;height:180px;background:#E5B892;top:60%;right:10%;opacity:.15;animation-delay:1.1s"></div>
+    <div class="hero-blob" style="width:360px;height:360px;background:#6F7F5B;top:42%;left:50%;transform:translate(-50%,-50%);opacity:.07;filter:blur(110px);animation:none"></div>
+
+    <!-- Sparkle dots -->
+    <div class="hero-sparkle" style="width:8px;height:8px;background:#E6C86A;top:22%;left:14%;animation-delay:0s"></div>
+    <div class="hero-sparkle" style="width:5px;height:5px;background:#6F7F5B;top:38%;left:8%;animation-delay:.8s"></div>
+    <div class="hero-sparkle" style="width:7px;height:7px;background:#C7D8D6;top:18%;right:16%;animation-delay:.4s"></div>
+    <div class="hero-sparkle" style="width:5px;height:5px;background:#E5B892;top:55%;right:9%;animation-delay:1.2s"></div>
+    <div class="hero-sparkle" style="width:9px;height:9px;background:#E6C86A;bottom:28%;left:22%;animation-delay:1.6s"></div>
+    <div class="hero-sparkle" style="width:4px;height:4px;background:#6F7F5B;bottom:20%;right:24%;animation-delay:.6s"></div>
+    <div class="hero-sparkle-star" style="top:25%;left:26%;animation-delay:.3s">✦</div>
+    <div class="hero-sparkle-star" style="top:68%;right:18%;animation-delay:1s;font-size:.7rem">✦</div>
+    <div class="hero-sparkle-star" style="top:15%;right:32%;animation-delay:1.8s;font-size:.55rem">✦</div>
+
+    <!-- Floating trait cards (desktop only) -->
+    <div class="hero-float-card" style="left:4%;top:35%;animation-delay:0s">
+      <span style="font-size:1rem">✦</span>
+      <div>
+        <div style="font-size:.7rem;font-weight:700;color:#8B6914;letter-spacing:.06em;text-transform:uppercase">Creativity</div>
+        <div style="font-size:.65rem;color:#4B4B4B;font-weight:400">Ideas &amp; imagination</div>
+      </div>
+    </div>
+    <div class="hero-float-card" style="right:4%;top:28%;animation-delay:1.3s">
+      <span style="font-size:1rem">◎</span>
+      <div>
+        <div style="font-size:.7rem;font-weight:700;color:#4A5E34;letter-spacing:.06em;text-transform:uppercase">Problem Solving</div>
+        <div style="font-size:.65rem;color:#4B4B4B;font-weight:400">Logic &amp; analysis</div>
+      </div>
+    </div>
+    <div class="hero-float-card" style="left:3%;bottom:30%;animation-delay:2.4s">
+      <span style="font-size:1rem">◈</span>
+      <div>
+        <div style="font-size:.7rem;font-weight:700;color:#2E6B66;letter-spacing:.06em;text-transform:uppercase">Communication</div>
+        <div style="font-size:.65rem;color:#4B4B4B;font-weight:400">People &amp; empathy</div>
+      </div>
+    </div>
+    <div class="hero-float-card" style="right:3%;bottom:24%;animation-delay:0.7s">
+      <span style="font-size:1rem">▲</span>
+      <div>
+        <div style="font-size:.7rem;font-weight:700;color:#8B5316;letter-spacing:.06em;text-transform:uppercase">Discipline</div>
+        <div style="font-size:.65rem;color:#4B4B4B;font-weight:400">Focus &amp; structure</div>
+      </div>
+    </div>
+
+    <!-- Subtle path line SVG -->
+    <svg class="hero-path-svg" viewBox="0 0 800 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M0,100 Q200,20 400,100 T800,100" fill="none" stroke="#6F7F5B" stroke-width="1.5" stroke-dasharray="6 8" opacity="0.18"/>
+      <circle cx="0" cy="100" r="4" fill="#6F7F5B" opacity="0.25"/>
+      <circle cx="400" cy="100" r="5" fill="#E6C86A" opacity="0.45"/>
+      <circle cx="800" cy="100" r="4" fill="#6F7F5B" opacity="0.25"/>
+    </svg>
+
+    <div class="hero-badge">✦ Free &nbsp;·&nbsp; No signup &nbsp;·&nbsp; 5 minutes</div>
+    <h1 class="hero-title">Nex<span class="accent">Path</span></h1>
+    <p class="hero-sub">Your personality might have already picked your future.</p>
+    <p class="hero-desc">A 20-question personality test that maps your strengths to real career paths. No gatekeeping, no cost.</p>
+    <div class="hero-ctas">
+      <button class="btn btn-primary btn-lg" onclick="showScreen('quiz')">Start the Quiz →</button>
+      <button class="btn btn-outline btn-lg" onclick="scrollToSection('about')">Learn more</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><span class="stat-val">20</span><span class="stat-lbl">Questions</span></div>
+      <div class="stat-item"><span class="stat-val">13+</span><span class="stat-lbl">Career paths</span></div>
+      <div class="stat-item"><span class="stat-val">4</span><span class="stat-lbl">Personality traits</span></div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <div style="padding:20px 24px 0">
+    <div class="sec-ornament" style="margin-top:0">
+      <div class="sec-ornament-dash"></div>
+      <div class="sec-ornament-star">✦</div>
+      <div class="sec-ornament-dash"></div>
+    </div>
+  </div>
+  <section class="section">
+    <div class="sec-block">
+      <span class="label" style="display:block;text-align:center">The Problem</span>
+      <h2 class="section-title section-center"">Career counselling is broken.</h2>
+      <p class="section-sub" style="margin-top:22px">Students are expected to make life-defining decisions without proper support. Here's why the current system fails most of them.</p>
+      <div class="cards-grid">
+        <div class="card card-hover prob-card"><div class="prob-icon">💸</div><div class="prob-title">Expensive counselling</div><div class="prob-desc">Quality career guidance can cost thousands — pricing out most students who need it most.</div></div>
+        <div class="card card-hover prob-card"><div class="prob-icon">🏢</div><div class="prob-title">Physical presence only</div><div class="prob-desc">Most counsellors operate offline, shutting out students in remote areas or smaller towns.</div></div>
+        <div class="card card-hover prob-card"><div class="prob-icon">😰</div><div class="prob-title">Social anxiety barrier</div><div class="prob-desc">Opening up about your confusion to a stranger in a formal setting feels genuinely intimidating.</div></div>
+        <div class="card card-hover prob-card"><div class="prob-icon">😴</div><div class="prob-title">Tests nobody finishes</div><div class="prob-desc">Most career tests are 60–120 questions long. Students lose focus halfway and get useless results.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <div style="padding:0 24px">
+    <hr class="sec-divider">
+  </div>
+  <section class="sec-band">
+    <div class="sec-band-inner">
+      <span class="label" style="text-align:center;display:block">How NexPath Works</span>
+      <h2 class="section-title section-center" style="margin-bottom:40px">Four steps to clarity.</h2>
+      <div class="how-grid">
+        <div class="card card-hover how-card">
+          <div class="how-step" style="background:#E3EBD9;color:#4A5E34">01</div>
+          <div class="how-title">Take the quiz</div>
+          <div class="how-desc">20 questions measuring four key personality traits. Honest answers only — no right or wrong.</div>
+        </div>
+        <div class="card card-hover how-card">
+          <div class="how-step" style="background:#FDF5DF;color:#8B6914">02</div>
+          <div class="how-title">Analyse your personality</div>
+          <div class="how-desc">We map your answers to Creativity, Problem Solving, Communication, and Discipline scores.</div>
+        </div>
+        <div class="card card-hover how-card">
+          <div class="how-step" style="background:#E8F4F3;color:#2E6B66">03</div>
+          <div class="how-title">Discover career matches</div>
+          <div class="how-desc">Our algorithm ranks 13+ careers by how well they align with who you actually are.</div>
+        </div>
+        <div class="card card-hover how-card">
+          <div class="how-step" style="background:#FDF0E6;color:#8B5316">04</div>
+          <div class="how-title">Follow your roadmap</div>
+          <div class="how-desc">Every top match comes with a practical, step-by-step path to actually get there.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAREERS -->
+  <div style="padding:0 24px">
+    <hr class="sec-divider">
+  </div>
+  <section class="section">
+    <div class="sec-block">
+      <span class="label" style="text-align:center;display:block">Career Coverage</span>
+      <h2 class="section-title section-center">13+ career paths across every field.</h2>
+      <p class="section-sub" style="margin-top:22px">From software to medicine, aviation to art — NexPath covers the full spectrum of possibilities.</p>
+      <div class="careers-wrap">
+        <span class="career-pill">💻 Software Engineer</span>
+        <span class="career-pill">🎨 Product Designer</span>
+        <span class="career-pill">🧠 Psychologist</span>
+        <span class="career-pill">🚀 Entrepreneur</span>
+        <span class="career-pill">📚 Teacher</span>
+        <span class="career-pill">🩺 Doctor</span>
+        <span class="career-pill">✈️ Pilot</span>
+        <span class="career-pill">📊 Data Scientist</span>
+        <span class="career-pill">🏛️ Civil Servant</span>
+        <span class="career-pill">🔬 Research Scientist</span>
+        <span class="career-pill">🖼️ Artist</span>
+        <span class="career-pill">🎬 Filmmaker</span>
+        <span class="career-pill">🤝 Social Worker</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <div style="padding:0 24px">
+    <hr class="sec-divider">
+  </div>
+  <section class="section" id="about">
+    <div class="sec-block">
+      <span class="label">About NexPath</span>
+      <h2 class="section-title heading-lined" style="max-width:500px;margin-bottom:8px">We were confused too.</h2>
+      <p style="font-size:.95rem;color:var(--muted);line-height:1.8;max-width:600px;margin:20px 0 28px">Three engineering students, one shared frustration, and a platform that grew out of it.</p>
+      <div class="about-story">
+        <div style="position:absolute;top:-30px;right:-30px;width:150px;height:150px;border-radius:50%;background:var(--primary);opacity:.1;filter:blur(40px);pointer-events:none"></div>
+        <p style="font-size:.95rem;color:#3A3D34;line-height:1.8;margin-bottom:16px">We're three engineering students who, somewhere between semester exams and internship applications, realised we had absolutely no idea what we actually wanted to do with our lives.</p>
+        <p style="font-size:.95rem;color:#3A3D34;line-height:1.8;margin-bottom:16px">We looked for career counselling. What we found was expensive, inaccessible, or just plain exhausting. The tests were a hundred questions long. Sessions required showing up somewhere in person. And honestly? Talking to a stranger about our deepest uncertainties felt more intimidating than any technical interview.</p>
+        <p style="font-size:.95rem;color:#3A3D34;line-height:1.8">So we built the thing we wished we'd had. NexPath is free, quick, and personality-driven — a real starting point, not vague suggestions.</p>
+        <div class="team-wrap">
+          <div class="team-member"><div class="team-avatar">A</div><div><div class="team-name">Anushka</div><div class="team-role">Product &amp; Design · Engineering Student</div></div></div>
+          <div class="team-member"><div class="team-avatar">S</div><div><div class="team-name">Shreesh</div><div class="team-role">Logic &amp; Development · Engineering Student</div></div></div>
+          <div class="team-member"><div class="team-avatar">S</div><div><div class="team-name">Swarali</div><div class="team-role">Research &amp; Content · Engineering Student</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BAND -->
+  <div class="cta-band">
+    <span class="label" style="display:block;text-align:center">Ready?</span>
+    <h2 class="section-title section-center" style="margin-bottom:14px">Your career path is waiting.</h2>
+    <p style="font-size:.95rem;color:var(--muted);text-align:center;max-width:400px;margin:0 auto 32px;line-height:1.8">5 minutes. 20 questions. A personalised roadmap built around who you are.</p>
+    <div style="text-align:center">
+      <button class="btn btn-primary btn-lg" onclick="showScreen('quiz')">Let's run the career test →</button>
+      <p style="font-size:.75rem;color:var(--muted);margin-top:12px">Free forever. No account needed.</p>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-logo">Nex<span>Path</span></div>
+    <span>Built with ♥ by three engineering students</span>
+    <div class="footer-links">
+      <a class="footer-link" href="#" onclick="scrollToSection('about');return false">About</a>
+      <a class="footer-link" href="#" onclick="showScreen('quiz');return false">Take the Quiz</a>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN: QUIZ
+══════════════════════════════════════════ -->
+<div id="screen-quiz" class="screen">
+  <!-- Top separator: decorative line marking start of grid area -->
+  <div class="quiz-top-sep">
+    <div class="quiz-top-sep-line"></div>
+    <div class="quiz-top-sep-dot"></div>
+    <div class="quiz-top-sep-line"></div>
+  </div>
+
+  <div class="quiz-header">
+    <div class="quiz-label">Personality Assessment</div>
+    <p class="quiz-desc">Answer honestly — there are no right or wrong answers.</p>
+  </div>
+
+  <div class="quiz-card" id="quiz-card">
+    <!-- Progress -->
+    <div class="progress-header">
+      <span class="progress-label" id="progress-label">Question 1 of 20</span>
+      <span class="progress-pct" id="progress-pct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <!-- Trait badge -->
+    <div id="trait-badge" class="trait-badge"></div>
+
+    <!-- Question + answers -->
+    <div class="question-wrap" id="question-wrap">
+      <p class="question-text" id="question-text"></p>
+      <div class="answers-list" id="answers-list"></div>
+    </div>
+
+    <!-- Nav buttons -->
+    <div class="quiz-nav">
+      <button class="btn btn-ghost" id="btn-back" onclick="prevQuestion()" style="padding:10px 22px;font-size:.875rem">← Back</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()" disabled style="padding:10px 24px;font-size:.875rem">Next Question →</button>
+    </div>
+  </div>
+
+  <!-- Trait tracker -->
+  <div class="trait-tracker">
+    <div class="trait-pill done" id="tp-creativity" style="background: rgb(253, 245, 223); color: rgb(139, 105, 20); border-color: transparent;">✓ Creativity</div>
+    <div class="trait-pill done" id="tp-problemSolving" style="background: rgb(227, 235, 217); color: rgb(74, 94, 52); border-color: transparent;">✓ Problem Solving</div>
+    <div class="trait-pill done" id="tp-communication" style="background: rgb(232, 244, 243); color: rgb(46, 107, 102); border-color: transparent;">✓ Communication</div>
+    <div class="trait-pill active" id="tp-discipline" style="background: rgb(253, 240, 230); color: rgb(139, 83, 22); border-color: transparent;">Discipline</div>
+  </div>
+
+  <!-- Bottom separator: three dots marking end of grid area -->
+  <div class="quiz-bottom-sep">
+    <span></span><span></span><span></span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN: ANALYZING
+══════════════════════════════════════════ -->
+<div id="screen-analyzing" class="screen">
+  <div class="analyzing-card">
+    <!-- Active loading state -->
+    <div id="analyzing-active">
+      <div class="analyzing-orb" style="margin:0 auto 20px">
+        <div class="orb-ring orb-r1"></div>
+        <div class="orb-ring orb-r2"></div>
+        <div class="orb-ring orb-r3"></div>
+        <div class="orb-center">N</div>
+      </div>
+      <p class="analyzing-msg" id="analyzing-msg">Analyzing your personality blueprint...</p>
+      <div class="dots-wrap" style="margin-bottom:18px">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+      <div class="analyzing-progress-track">
+        <div class="analyzing-progress-fill" id="analyzing-fill"></div>
+      </div>
+      <p class="analyzing-pct" id="analyzing-pct" style="margin-top:8px">0% complete</p>
+      <div class="analyzing-pills" style="margin-top:16px">
+        <span style="padding:4px 12px;border-radius:999px;font-size:.72rem;font-weight:700;background:#FDF5DF;color:#8B6914">Creativity</span>
+        <span style="padding:4px 12px;border-radius:999px;font-size:.72rem;font-weight:700;background:#E3EBD9;color:#4A5E34">Problem Solving</span>
+        <span style="padding:4px 12px;border-radius:999px;font-size:.72rem;font-weight:700;background:#E8F4F3;color:#2E6B66">Communication</span>
+        <span style="padding:4px 12px;border-radius:999px;font-size:.72rem;font-weight:700;background:#FDF0E6;color:#8B5316">Discipline</span>
+      </div>
+    </div>
+
+    <!-- Done state (shown after progress completes) -->
+    <div class="analyzing-done" id="analyzing-done">
+      <div class="done-check">✦</div>
+      <div class="done-msg">Your career vibe is ready.</div>
+      <div class="done-sub">Loading your results now...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN: RESULTS
+══════════════════════════════════════════ -->
+<div id="screen-results" class="screen">
+  <div class="results-wrap">
+    <!-- Header -->
+    <div class="results-header" id="results-top">
+      <span class="label" style="display:block;text-align:center">Your Results</span>
+      <h1 class="results-title">Here's your career vibe.</h1>
+      <p style="font-size:.95rem;color:var(--muted);margin-top:14px">Based on your personality, here's what we found about you and your best-fit career paths.</p>
+    </div>
+
+    <!-- Top career highlight -->
+    <div class="top-career-card" id="top-career-card">
+      <div class="top-career-blob"></div>
+      <div class="career-vibe-label">✦ Your Career Vibe</div>
+      <div class="top-career-info">
+        <span class="top-career-emoji" id="tc-emoji"></span>
+        <div>
+          <div class="top-career-name" id="tc-name"></div>
+          <div class="top-career-meta">
+            <span class="field-badge" id="tc-field"></span>
+            <span class="match-score" id="tc-score"></span>
+          </div>
+        </div>
+      </div>
+      <p class="top-career-desc" id="tc-desc"></p>
+      <div class="compat-bar-wrap">
+        <span class="compat-label">Compatibility</span>
+        <div class="compat-track"><div class="compat-fill" id="tc-bar"></div></div>
+        <span class="compat-pct" id="tc-pct"></span>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-wrap">
+      <button class="tab-btn active" onclick="switchTab('traits',this)">Your Traits</button>
+      <button class="tab-btn" onclick="switchTab('matches',this)">Career Matches</button>
+      <button class="tab-btn" onclick="switchTab('roadmap',this)">Roadmap</button>
+    </div>
+
+    <!-- ── TAB: Traits ── -->
+    <div class="tab-panel active" id="tab-traits">
+      <span class="label">Personality Breakdown</span>
+      <h2 style="font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;color:var(--text);margin-bottom:6px">Your four core traits</h2>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:20px">These scores reflect how your answers mapped to each personality dimension.</p>
+
+      <div class="traits-grid" id="traits-grid"></div>
+
+      <div class="card overview-card" style="margin-top:4px">
+        <div class="overview-title">Trait overview</div>
+        <div id="overview-bars"></div>
+      </div>
+    </div>
+
+    <!-- ── TAB: Matches ── -->
+    <div class="tab-panel" id="tab-matches">
+      <span class="label">Career Compatibility</span>
+      <h2 style="font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;color:var(--text);margin-bottom:6px">Your top career matches</h2>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:20px">Ranked by how well your personality aligns with each career's demands.</p>
+
+      <div class="card matches-card">
+        <div class="matches-title">Top 6 compatibility chart</div>
+        <div id="match-bars"></div>
+      </div>
+
+      <div class="all-careers-grid" id="all-careers-grid"></div>
+    </div>
+
+    <!-- ── TAB: Roadmap ── -->
+    <div class="tab-panel" id="tab-roadmap">
+      <div class="career-selector-wrap">
+        <div class="career-selector-label">Select a career to explore</div>
+        <div class="career-selector-pills" id="career-selector-pills"></div>
+      </div>
+      <div class="card roadmap-card" id="roadmap-content"></div>
+    </div>
+
+    <!-- Actions -->
+    <div class="results-actions">
+      <button class="btn btn-ghost" onclick="restartQuiz()">↺ Retake the Quiz</button>
+      <button class="btn btn-outline" onclick="showScreen('landing')">Back to Home</button>
+    </div>
+    <p style="text-align:center;font-size:.72rem;color:var(--muted);margin-top:14px">Your results are computed locally and never sent to any server.</p>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+/* ──────────────────────────────────────────
+   DATA: QUESTIONS
+────────────────────────────────────────── */
+const QUESTIONS = [
+  // Creativity (0–4)
+  {id:1,trait:'creativity',text:'I enjoy coming up with new ideas and exploring possibilities that others haven\'t considered.'},
+  {id:2,trait:'creativity',text:'I often imagine scenarios, stories, or visual concepts just for the fun of it.'},
+  {id:3,trait:'creativity',text:'When given a problem, I naturally look for unconventional or unexpected solutions.'},
+  {id:4,trait:'creativity',text:'I find inspiration in art, music, design, or aesthetics in everyday life.'},
+  {id:5,trait:'creativity',text:'I prefer open-ended projects where I have freedom to experiment over rigid, step-by-step tasks.'},
+  // Problem Solving (5–9)
+  {id:6,trait:'problemSolving',text:'I enjoy breaking down complex problems into smaller, solvable pieces.'},
+  {id:7,trait:'problemSolving',text:'When something isn\'t working, I enjoy investigating why and figuring out a fix.'},
+  {id:8,trait:'problemSolving',text:'I like puzzles, logical challenges, or strategy games.'},
+  {id:9,trait:'problemSolving',text:'I find it satisfying to analyse data, patterns, or systems to draw conclusions.'},
+  {id:10,trait:'problemSolving',text:'I stay calm and methodical when I encounter a difficult challenge.'},
+  // Communication (10–14)
+  {id:11,trait:'communication',text:'I find it easy to express my thoughts clearly, whether in writing or speaking.'},
+  {id:12,trait:'communication',text:'I enjoy collaborating with others and value team discussions.'},
+  {id:13,trait:'communication',text:'I am good at understanding other people\'s emotions and perspectives.'},
+  {id:14,trait:'communication',text:'I feel energised by social interactions, networking, or public speaking.'},
+  {id:15,trait:'communication',text:'I can simplify complex topics so that anyone can understand them.'},
+  // Discipline (15–19)
+  {id:16,trait:'discipline',text:'I consistently follow through on tasks, even when they are tedious or repetitive.'},
+  {id:17,trait:'discipline',text:'I prefer having clear plans, routines, and structured schedules.'},
+  {id:18,trait:'discipline',text:'I rarely miss deadlines and take my commitments very seriously.'},
+  {id:19,trait:'discipline',text:'I am patient enough to invest years of effort into mastering a skill or field.'},
+  {id:20,trait:'discipline',text:'I keep detailed notes or records and stay organised across multiple responsibilities.'},
+];
+
+const ANSWER_OPTIONS = [
+  {label:'Strongly Agree',value:5},
+  {label:'Agree',value:4},
+  {label:'Neutral',value:3},
+  {label:'Disagree',value:2},
+  {label:'Strongly Disagree',value:1},
+];
+
+/* ──────────────────────────────────────────
+   DATA: CAREERS
+────────────────────────────────────────── */
+const CAREERS = [
+  {id:'software-engineer',title:'Software Engineer',field:'Technology',emoji:'💻',
+   weights:{creativity:.25,problemSolving:.45,communication:.15,discipline:.35},
+   personality:'You love dissecting problems and building elegant solutions. Your analytical mind thrives where logic meets creativity — and software gives you both in every project.',
+   roadmap:[
+     {step:1,title:'Learn programming fundamentals',desc:'Pick a language (Python or JavaScript). Understand variables, loops, functions, and data structures.'},
+     {step:2,title:'Build small personal projects',desc:'Create a to-do app, calculator, or simple game. Portfolio projects matter more than certificates.'},
+     {step:3,title:'Study data structures & algorithms',desc:'Arrays, trees, graphs, sorting, searching — the core of technical interviews and real engineering.'},
+     {step:4,title:'Choose a specialisation',desc:'Frontend, backend, mobile, AI/ML, or DevOps — pick the lane that excites you most.'},
+     {step:5,title:'Contribute to open source',desc:'Build in public. Open source contributions are one of the strongest signals to hiring teams.'},
+     {step:6,title:'Apply for internships & jobs',desc:'Target companies aligned with your stack. Explain your thinking out loud in interviews.'},
+   ]},
+  {id:'product-designer',title:'Product Designer',field:'Creative / Tech',emoji:'🎨',
+   weights:{creativity:.45,problemSolving:.25,communication:.25,discipline:.15},
+   personality:'You blend imagination with empathy. You see products through users\' eyes, obsessing over how things feel, not just how they look. That combination is rare and incredibly valuable.',
+   roadmap:[
+     {step:1,title:'Learn design fundamentals',desc:'Study typography, colour theory, layout principles, and visual hierarchy. These never go out of date.'},
+     {step:2,title:'Master Figma',desc:'It\'s the industry standard. Learn components, auto-layout, and prototyping deeply.'},
+     {step:3,title:'Study UX principles',desc:'Read Don Norman\'s The Design of Everyday Things. Understand user journeys and research methods.'},
+     {step:4,title:'Build a case-study portfolio',desc:'Show your process, not just the final screen. Problem → research → solution → outcome.'},
+     {step:5,title:'Get feedback from real designers',desc:'Join design communities (Dribbble, ADPList). Critique is your growth engine.'},
+     {step:6,title:'Apply for design roles',desc:'Target product roles at startups or UX internships at established companies.'},
+   ]},
+  {id:'psychologist',title:'Psychologist',field:'Healthcare',emoji:'🧠',
+   weights:{creativity:.15,problemSolving:.25,communication:.50,discipline:.20},
+   personality:'You have a deep instinct for human behaviour. Listening, observing, and interpreting emotions comes naturally to you. You\'re wired to help people make sense of themselves.',
+   roadmap:[
+     {step:1,title:'Complete your undergraduate degree',desc:'Psychology, sociology, or science stream. Focus on research methodology and statistics.'},
+     {step:2,title:'Pursue an M.A. / M.Sc. in Psychology',desc:'Clinical or Counselling Psychology is the standard path. Choose a reputed institution.'},
+     {step:3,title:'Log supervised clinical hours',desc:'Work under a licensed psychologist at a hospital, NGO, or clinic. Real cases teach everything.'},
+     {step:4,title:'Specialise',desc:'Child psychology, neuropsychology, industrial-organisational, or sports psychology.'},
+     {step:5,title:'Register with RCI',desc:'Register with the Rehabilitation Council of India for clinical practice.',exam:'RCI Registration Exam'},
+   ]},
+  {id:'entrepreneur',title:'Entrepreneur',field:'Business',emoji:'🚀',
+   weights:{creativity:.35,problemSolving:.30,communication:.30,discipline:.15},
+   personality:'You see problems as opportunities. You\'re comfortable with uncertainty, energised by building, and have the social intelligence to rally people around an idea.',
+   roadmap:[
+     {step:1,title:'Identify a real problem',desc:'The best startups solve problems the founder personally experienced. Talk to 50 people before building anything.'},
+     {step:2,title:'Validate before building',desc:'Create a landing page, run a survey, or sell before the product exists. Validation saves years.'},
+     {step:3,title:'Build an MVP',desc:'The simplest version that solves the core problem. Launch fast, learn faster.'},
+     {step:4,title:'Find your first customers',desc:'Sell manually. Cold DMs, direct outreach, community posts. Your first 10 customers are your research.'},
+     {step:5,title:'Raise funding or bootstrap',desc:'Consider incubators (YC, NSRCEL, Startup India) or bootstrap with early revenue.'},
+     {step:6,title:'Scale and iterate',desc:'Hire slowly, learn continuously. Stay close to your users at all times.'},
+   ]},
+  {id:'teacher',title:'Teacher / Educator',field:'Education',emoji:'📚',
+   weights:{creativity:.20,problemSolving:.15,communication:.50,discipline:.25},
+   personality:'You have a gift for breaking down the complex and making it accessible. Your patience and empathy mean students feel safe to learn around you.',
+   roadmap:[
+     {step:1,title:'Complete your undergraduate degree',desc:'Any subject — deep knowledge of that subject becomes your superpower in the classroom.'},
+     {step:2,title:'Pursue a B.Ed.',desc:'Bachelor of Education is mandatory for school teaching in India. Required after graduation.'},
+     {step:3,title:'Clear CTET / TET',desc:'Required for government and most private school positions.',exam:'CTET / TET'},
+     {step:4,title:'Start as a teaching assistant',desc:'Coaching institutes, Unacademy, Vedantu — great entry points with real classroom experience.'},
+     {step:5,title:'Clear UGC-NET for higher education',desc:'Required for college-level teaching positions in India.',exam:'UGC-NET'},
+   ]},
+  {id:'doctor',title:'Doctor (MBBS)',field:'Healthcare',emoji:'🩺',
+   weights:{creativity:.10,problemSolving:.35,communication:.25,discipline:.40},
+   personality:'You combine analytical precision with genuine compassion. You\'re driven to understand the human body deeply and patient enough for one of the world\'s most demanding professions.',
+   roadmap:[
+     {step:1,title:'Clear NEET-UG',desc:'The gateway exam for medical colleges in India. Requires Physics, Chemistry, Biology preparation.',exam:'NEET-UG'},
+     {step:2,title:'Complete MBBS (5.5 years)',desc:'5 years of study + 1 year compulsory rotating internship across all departments.'},
+     {step:3,title:'Clear NEET-PG for specialisation',desc:'After MBBS, most doctors pursue MD/MS in a specialisation.',exam:'NEET-PG'},
+     {step:4,title:'Complete postgraduate residency',desc:'3 years of specialised training. Hands-on, intense, transformative.'},
+     {step:5,title:'Register with NMC',desc:'Register with the National Medical Commission to legally practice medicine in India.'},
+     {step:6,title:'Practice or super-specialise',desc:'Join a hospital, open a clinic, or pursue fellowship training in a sub-specialty.'},
+   ]},
+  {id:'pilot',title:'Commercial Pilot',field:'Aviation',emoji:'✈️',
+   weights:{creativity:.10,problemSolving:.40,communication:.25,discipline:.40},
+   personality:'You\'re calm under pressure, sharp in fast-moving situations, and you believe in preparation above all else. You thrive where precision and focus are non-negotiable.',
+   roadmap:[
+     {step:1,title:'Complete 10+2 with Physics & Maths',desc:'Science stream with Physics and Maths is mandatory for commercial pilot licensing.'},
+     {step:2,title:'Obtain Student Pilot Licence (SPL)',desc:'Issued by DGCA after a medical exam. Minimum age: 16.'},
+     {step:3,title:'Pursue Private Pilot Licence (PPL)',desc:'40+ hours of flying. Covers navigation, meteorology, and air regulations.'},
+     {step:4,title:'Build to Commercial Pilot Licence (CPL)',desc:'200+ hours total flying time. Theory exams across 5 subjects by DGCA.',exam:'DGCA CPL Exams'},
+     {step:5,title:'Multi-Engine & Instrument Rating',desc:'Required for commercial airline flying. Train on multi-engine aircraft.'},
+     {step:6,title:'Join a regional airline as First Officer',desc:'Most airlines require a type rating on their specific aircraft. FO → Captain over years.'},
+   ]},
+  {id:'data-scientist',title:'Data Scientist',field:'Technology',emoji:'📊',
+   weights:{creativity:.25,problemSolving:.50,communication:.15,discipline:.30},
+   personality:'You\'re fascinated by patterns hidden in noise. Numbers tell you stories that others miss, and you have the patience to iterate on models until they actually work.',
+   roadmap:[
+     {step:1,title:'Learn Python and statistics',desc:'Python (pandas, numpy, matplotlib) + probability, statistics, and linear algebra are your foundation.'},
+     {step:2,title:'Study machine learning',desc:'Start with scikit-learn. Understand regression, classification, clustering, and model evaluation.'},
+     {step:3,title:'Work on real datasets',desc:'Kaggle competitions, public datasets (UCI, government open data). Dirty data teaches most.'},
+     {step:4,title:'Learn SQL and data engineering',desc:'Data scientists who can build data pipelines are significantly more employable.'},
+     {step:5,title:'Build a project portfolio on GitHub',desc:'2–3 end-to-end projects: data cleaning → analysis → model → insights. Document everything.'},
+     {step:6,title:'Apply for analyst / junior DS roles',desc:'Many data science careers begin as data analyst roles. These are great entry points.'},
+   ]},
+  {id:'civil-servant',title:'Civil Servant (IAS/IPS)',field:'Government',emoji:'🏛️',
+   weights:{creativity:.10,problemSolving:.30,communication:.30,discipline:.45},
+   personality:'You\'re driven by public impact, not profit. You have the patience for long-term goals and the discipline to show up consistently — exactly what the most prestigious exam in India demands.',
+   roadmap:[
+     {step:1,title:'Complete any undergraduate degree',desc:'UPSC has no mandatory stream. History, public administration, and political science are popular choices.'},
+     {step:2,title:'Begin UPSC CSE preparation',desc:'Three stages: Prelims, Mains, and Interview. 1–2 years of focused preparation is standard.',exam:'UPSC CSE'},
+     {step:3,title:'Clear UPSC Prelims',desc:'Two objective papers: GS Paper I + CSAT. Elimination round with yearly cutoffs.'},
+     {step:4,title:'Clear UPSC Mains (9 papers)',desc:'Essay, GS papers, Optional subject. Tests depth of knowledge and writing ability.'},
+     {step:5,title:'Clear the Personality Interview',desc:'A panel tests your personality, judgement, and suitability for public service.'},
+     {step:6,title:'Join the Academy & serve',desc:'Selected candidates train at LBSNAA (IAS), SVP NPA (IPS), or respective service academies.'},
+   ]},
+  {id:'research-scientist',title:'Research Scientist',field:'Science',emoji:'🔬',
+   weights:{creativity:.25,problemSolving:.50,communication:.10,discipline:.30},
+   personality:'Your curiosity never turns off. You\'re comfortable sitting with unanswered questions for months — and the moment of discovery makes every frustrating experiment worth it.',
+   roadmap:[
+     {step:1,title:'Excel in your chosen science stream',desc:'Physics, chemistry, biology, or cross-disciplinary. Strong fundamentals are non-negotiable.'},
+     {step:2,title:'Pursue B.Sc. / B.Tech with research exposure',desc:'Look for undergraduate research opportunities — professors often need research assistants.'},
+     {step:3,title:'Clear GATE / CSIR-NET JRF',desc:'Opens funded PhD positions in premier institutes.',exam:'GATE / CSIR-NET'},
+     {step:4,title:'Complete a PhD programme',desc:'4–6 years of original research. Publish. Conferences. Collaborate. This is where you become a scientist.'},
+     {step:5,title:'Postdoctoral fellowship',desc:'1–2 year stints to build independence before a permanent position.'},
+     {step:6,title:'Secure a faculty or industry research role',desc:'Academia, government labs (ISRO, DRDO, CSIR), or R&D at tech companies.'},
+   ]},
+  {id:'artist',title:'Artist / Illustrator',field:'Creative Arts',emoji:'🖼️',
+   weights:{creativity:.60,problemSolving:.10,communication:.20,discipline:.20},
+   personality:'Your inner world is vivid and detailed. You communicate through visuals in ways that words cannot match. That\'s a professional superpower in today\'s attention economy.',
+   roadmap:[
+     {step:1,title:'Build a consistent daily practice',desc:'Draw, paint, or create every day. Skill compounds. Style emerges from volume of work.'},
+     {step:2,title:'Study art formally or self-teach',desc:'Fine Arts degree, design school, or structured online courses (Proko, Ctrl+Paint, Schoolism).'},
+     {step:3,title:'Develop a signature style',desc:'Don\'t try to please everyone. Artists who break through have a style you recognise in 2 seconds.'},
+     {step:4,title:'Build an online portfolio',desc:'Instagram, Behance, ArtStation — pick 1–2 platforms and post consistently.'},
+     {step:5,title:'Start freelancing or licensing',desc:'Book covers, editorial illustration, game art, brand work. Start with direct outreach.'},
+     {step:6,title:'Build sustainable income streams',desc:'Commission work, print sales, Patreon, licensing. The creative economy rewards versatility.'},
+   ]},
+  {id:'filmmaker',title:'Filmmaker / Director',field:'Creative Arts',emoji:'🎬',
+   weights:{creativity:.45,problemSolving:.15,communication:.35,discipline:.15},
+   personality:'You see the world in frames. You instinctively understand story structure, pacing, and emotion. Every conversation you have is secretly being filed away as character research.',
+   roadmap:[
+     {step:1,title:'Start making films now',desc:'Your phone is a camera. Make short films, experiment with editing. Volume over perfection.'},
+     {step:2,title:'Study filmmaking formally',desc:'FTII, SRFTI (India) or international film schools. Writing, cinematography, and editing courses are hugely valuable.'},
+     {step:3,title:'Master your tools',desc:'DaVinci Resolve or Premiere Pro for editing. Understand exposure, sound design, colour grading.'},
+     {step:4,title:'Work on other people\'s sets',desc:'Intern, assist, be useful. The film industry runs on who you know and what you\'ve done.'},
+     {step:5,title:'Make a short film that travels',desc:'Submit to festivals (MAMI, Sundance Short Film Corner). Festival selection is a quality signal.'},
+     {step:6,title:'Pitch and scale up',desc:'OTT platforms are hungry for regional content. Write a feature script, build collaborators.'},
+   ]},
+  {id:'social-worker',title:'Social Worker',field:'Social Services',emoji:'🤝',
+   weights:{creativity:.15,problemSolving:.20,communication:.55,discipline:.20},
+   personality:'You see injustice and feel compelled to act. Your empathy isn\'t a weakness — it\'s your professional edge. You understand communities in ways that policymakers never can.',
+   roadmap:[
+     {step:1,title:'Pursue a BSW / BA in Social Work',desc:'Bachelor of Social Work includes fieldwork from the first year.'},
+     {step:2,title:'Complete supervised fieldwork',desc:'NGO placements, community centres, hospitals, and government welfare programmes.'},
+     {step:3,title:'Pursue an MSW for specialisation',desc:'Community development, medical social work, or child welfare specialisation.'},
+     {step:4,title:'Work with an NGO or government body',desc:'UNICEF, Save the Children, government child helplines, women\'s shelters.'},
+     {step:5,title:'Consider policy or leadership roles',desc:'Senior social workers transition into programme design, advocacy, or sector leadership.'},
+   ]},
+];
+
+/* Trait metadata */
+const TRAIT_META = {
+  creativity:    {label:'Creativity',    color:'#E6C86A',icon:'✦',bg:'#FDF5DF',text:'#8B6914'},
+  problemSolving:{label:'Problem Solving',color:'#6F7F5B',icon:'◎',bg:'#E3EBD9',text:'#4A5E34'},
+  communication: {label:'Communication', color:'#C7D8D6',icon:'◈',bg:'#E8F4F3',text:'#2E6B66'},
+  discipline:    {label:'Discipline',    color:'#E5B892',icon:'▲',bg:'#FDF0E6',text:'#8B5316'},
+};
+
+const TRAIT_DESCRIPTIONS = {
+  creativity:{
+    high:'Your brain naturally generates ideas. You enjoy exploring possibilities and thinking beyond usual patterns — a rare edge in any field.',
+    medium:'You have a solid creative instinct. You\'re open to new ideas, especially when given the right context and space.',
+    low:'You prefer proven methods over untested ideas. That reliability makes you someone people trust with important work.',
+  },
+  problemSolving:{
+    high:'You\'re wired for analysis. Complex problems don\'t intimidate you — they invite you in. You stay methodical when others panic.',
+    medium:'You\'re a capable analytical thinker. You approach challenges systematically and find solutions when the pressure is manageable.',
+    low:'You work best when someone else defines the problem. You\'re an excellent executor — implementation is your strength.',
+  },
+  communication:{
+    high:'You connect with people effortlessly. Your emotional intelligence and clarity of expression make you magnetic and trustworthy.',
+    medium:'You communicate well in familiar environments. With some stretching, your social range becomes a real professional asset.',
+    low:'You prefer working independently and letting results speak. Deep focus and solo execution are your natural modes.',
+  },
+  discipline:{
+    high:'You show up, consistently. Your follow-through and structured approach mean people can always count on you.',
+    medium:'You\'re organised when the stakes matter. You understand commitment and can stay on course when the goal is clear.',
+    low:'You thrive in flexible, adaptive environments. You work in bursts of intensity rather than slow-and-steady — and that has its own power.',
+  },
+};
+
+const BAR_COLORS = ['#6F7F5B','#8A9E6E','#A0B885','#C5D4B5','#D4C97A','#C8B465'];
+
+/* ──────────────────────────────────────────
+   STATE
+────────────────────────────────────────── */
+let currentQ = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+let selectedAnswer = null;
+let traitScores = {};
+let careerMatches = [];
+let selectedRoadmapCareer = null;
+let analyzeInterval = null;
+let analyzeProgress = null;
+
+/* ──────────────────────────────────────────
+   SCREEN NAVIGATION
+────────────────────────────────────────── */
+function showScreen(name) {
+  // STEP 1 — switch screens immediately so the old screen is already hidden
+  // before any scroll fires. If scroll fires while the old screen is still
+  // visible, html{scroll-behavior:smooth} animates from the quiz scroll
+  // position up to 0 — that animation through the quiz header is the
+  // "redirects to Personality Assessment" flash the user sees.
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const next = document.getElementById('screen-' + name);
+  if (next) next.classList.add('active');
+
+  // STEP 2 — disable smooth-scroll, reset position instantly, restore.
+  // Without disabling scroll-behavior:smooth first, scrollTo(0,0) still
+  // animates even after the screen switch — causing a visible sweep.
+  document.documentElement.style.scrollBehavior = 'auto';
+  document.body.style.scrollBehavior = 'auto';
+  window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+
+  // STEP 3 — restore smooth-scroll after the browser commits the new frame.
+  setTimeout(() => {
+    document.documentElement.style.scrollBehavior = '';
+    document.body.style.scrollBehavior = '';
+  }, 50);
+}
+
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({behavior:'smooth'});
+}
+
+/* ──────────────────────────────────────────
+   QUIZ
+────────────────────────────────────────── */
+function startQuiz() {
+  currentQ = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  selectedAnswer = null;
+  showScreen('quiz');
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const q = QUESTIONS[currentQ];
+  const total = QUESTIONS.length;
+
+  // Progress
+  // Progress — use (currentQ+1)/total so Q20 shows 100%
+  const pct = Math.round(((currentQ + 1) / total) * 100);
+  document.getElementById('progress-label').textContent = 'Question ' + (currentQ+1) + ' of ' + total;
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  // Trait badge
+  const meta = TRAIT_META[q.trait];
+  const badge = document.getElementById('trait-badge');
+  badge.textContent = meta.label;
+  badge.style.background = meta.bg;
+  badge.style.color = meta.text;
+
+  // Update trait tracker
+  updateTraitTracker();
+
+  // Question text
+  document.getElementById('question-text').textContent = q.text;
+
+  // Answers
+  const list = document.getElementById('answers-list');
+  list.innerHTML = '';
+  ANSWER_OPTIONS.forEach(opt => {
+    const div = document.createElement('div');
+    div.className = 'answer-opt' + (answers[currentQ] === opt.value ? ' selected' : '');
+    div.innerHTML = `
+      <div class="opt-radio${answers[currentQ] === opt.value ? ' checked' : ''}"></div>
+      <span class="opt-label">${opt.label}</span>`;
+    div.onclick = () => selectAnswer(opt.value);
+    list.appendChild(div);
+  });
+
+  // Restore selection
+  selectedAnswer = answers[currentQ];
+  updateNextBtn();
+
+  // Back button
+  document.getElementById('btn-back').disabled = (currentQ === 0);
+  document.getElementById('btn-back').style.opacity = currentQ === 0 ? '.35' : '1';
+
+  // Last question text
+  const btnNext = document.getElementById('btn-next');
+  btnNext.textContent = currentQ === total - 1 ? 'See my results ✦' : 'Next Question →';
+}
+
+function selectAnswer(value) {
+  selectedAnswer = value;
+  answers[currentQ] = value;
+
+  document.querySelectorAll('.answer-opt').forEach(el => {
+    el.classList.remove('selected');
+    el.querySelector('.opt-radio').classList.remove('checked');
+  });
+
+  const opts = document.querySelectorAll('.answer-opt');
+  const idx = ANSWER_OPTIONS.findIndex(o => o.value === value);
+  if (opts[idx]) {
+    opts[idx].classList.add('selected');
+    opts[idx].querySelector('.opt-radio').classList.add('checked');
+  }
+  updateNextBtn();
+}
+
+function updateNextBtn() {
+  const btn = document.getElementById('btn-next');
+  btn.disabled = selectedAnswer === null;
+}
+
+function nextQuestion() {
+  if (selectedAnswer === null) return;
+
+  if (currentQ < QUESTIONS.length - 1) {
+    // Animate out current question, load next
+    const wrap = document.getElementById('question-wrap');
+    wrap.classList.add('fade-out');
+    setTimeout(() => {
+      currentQ++;
+      selectedAnswer = null;
+      wrap.classList.remove('fade-out');
+      wrap.classList.add('fade-in');
+      loadQuestion();
+      wrap.addEventListener('animationend', () => wrap.classList.remove('fade-in'), {once:true});
+    }, 280);
+  } else {
+    // Last question — fade the whole quiz card out, then go to analyzing
+    const card = document.getElementById('quiz-card');
+    card.style.transition = 'opacity 0.25s ease';
+    card.style.opacity = '0';
+    setTimeout(() => {
+      card.style.opacity = '';
+      card.style.transition = '';
+      showAnalyzing();
+    }, 280);
+  }
+}
+
+function prevQuestion() {
+  if (currentQ > 0) {
+    const wrap = document.getElementById('question-wrap');
+    wrap.classList.add('fade-out');
+    setTimeout(() => {
+      currentQ--;
+      selectedAnswer = answers[currentQ];
+      wrap.classList.remove('fade-out');
+      wrap.classList.add('fade-in');
+      loadQuestion();
+      wrap.addEventListener('animationend', () => wrap.classList.remove('fade-in'), {once:true});
+    }, 280);
+  }
+}
+
+function updateTraitTracker() {
+  const trait = QUESTIONS[currentQ].trait;
+  const traitRanges = {creativity:[0,4],problemSolving:[5,9],communication:[10,14],discipline:[15,19]};
+  const meta = TRAIT_META;
+
+  Object.entries(traitRanges).forEach(([t,[start,end]]) => {
+    const pill = document.getElementById('tp-' + t);
+    if (!pill) return;
+    const m = meta[t];
+    const isActive = currentQ >= start && currentQ <= end;
+    const isDone = currentQ > end;
+
+    pill.classList.toggle('active', isActive);
+    pill.classList.toggle('done', isDone);
+
+    if (isDone) {
+      pill.style.background = m.bg;
+      pill.style.color = m.text;
+      pill.style.borderColor = 'transparent';
+      pill.textContent = '✓ ' + m.label;
+    } else if (isActive) {
+      pill.style.background = m.bg;
+      pill.style.color = m.text;
+      pill.style.borderColor = 'transparent';
+      pill.textContent = m.label;
+    } else {
+      pill.style.background = '#FAF8F2';
+      pill.style.color = 'var(--muted)';
+      pill.style.borderColor = 'var(--border)';
+      pill.textContent = m.label;
+    }
+  });
+}
+
+/* ──────────────────────────────────────────
+   ANALYZING
+────────────────────────────────────────── */
+const ANALYZING_MSGS = [
+  'Analyzing your personality blueprint...',
+  'Mapping your strengths to career fields...',
+  'Scanning your brain vibes...',
+  'Cooking up your career path...',
+  'Your career blueprint just dropped. ✦',
+];
+
+function showAnalyzing() {
+  showScreen('analyzing');
+
+  let progress = 0;
+  let msgIdx = 0;
+
+  const msgEl    = document.getElementById('analyzing-msg');
+  const fillEl   = document.getElementById('analyzing-fill');
+  const pctEl    = document.getElementById('analyzing-pct');
+  const activeEl = document.getElementById('analyzing-active');
+  const doneEl   = document.getElementById('analyzing-done');
+
+  // Reset done state
+  doneEl.classList.remove('show');
+  activeEl.style.display = '';
+  msgEl.textContent = ANALYZING_MSGS[0];
+
+  const msgInterval = setInterval(() => {
+    msgEl.classList.add('fade');
+    setTimeout(() => {
+      msgIdx = (msgIdx + 1) % ANALYZING_MSGS.length;
+      msgEl.textContent = ANALYZING_MSGS[msgIdx];
+      msgEl.classList.remove('fade');
+    }, 170);
+  }, 620);
+
+  const progInterval = setInterval(() => {
+    progress = Math.min(100, progress + 2);
+    fillEl.style.width = progress + '%';
+    pctEl.textContent = progress + '% complete';
+    if (progress >= 100) clearInterval(progInterval);
+  }, 46);
+
+  // At 2.4s: calculate results silently
+  setTimeout(() => {
+    calculateResults();
+  }, 2400);
+
+  // At 2.8s: swap to done state
+  setTimeout(() => {
+    clearInterval(msgInterval);
+    // Hide loading, show done
+    activeEl.style.display = 'none';
+    doneEl.classList.add('show');
+  }, 2800);
+
+  // At 3.25s: switch to results — scroll is already at top via showScreen()
+  setTimeout(() => {
+    showResults();
+  }, 3250);
+}
+
+/* ──────────────────────────────────────────
+   SCORING
+────────────────────────────────────────── */
+function calculateResults() {
+  const totals = {creativity:0,problemSolving:0,communication:0,discipline:0};
+
+  QUESTIONS.forEach((q,i) => {
+    const v = answers[i] ?? 3;
+    totals[q.trait] += v;
+  });
+
+  const MAX = 25;
+  traitScores = {
+    creativity:    Math.round((totals.creativity    / MAX) * 100),
+    problemSolving:Math.round((totals.problemSolving/ MAX) * 100),
+    communication: Math.round((totals.communication / MAX) * 100),
+    discipline:    Math.round((totals.discipline    / MAX) * 100),
+  };
+
+  careerMatches = calculateCareerMatches(traitScores);
+}
+
+function calculateCareerMatches(ts) {
+  return CAREERS.map(career => {
+    const w = career.weights;
+    const raw = ts.creativity * w.creativity + ts.problemSolving * w.problemSolving +
+                ts.communication * w.communication + ts.discipline * w.discipline;
+    const max = 100 * (w.creativity + w.problemSolving + w.communication + w.discipline);
+    const score = Math.round((raw / max) * 100);
+    return {...career, score};
+  }).sort((a,b) => b.score - a.score);
+}
+
+/* ──────────────────────────────────────────
+   RESULTS
+────────────────────────────────────────── */
+function showResults() {
+  showScreen('results'); // showScreen() already resets scroll to 0 instantly
+  const top = careerMatches[0];
+
+  // Top career card
+  document.getElementById('tc-emoji').textContent = top.emoji;
+  document.getElementById('tc-name').textContent  = top.title;
+  document.getElementById('tc-field').textContent = top.field;
+  document.getElementById('tc-score').textContent = top.score + '% match';
+  document.getElementById('tc-desc').textContent  = top.personality;
+  document.getElementById('tc-pct').textContent   = top.score + '%';
+
+  setTimeout(() => {
+    document.getElementById('tc-bar').style.width = top.score + '%';
+  }, 400);
+
+  // Render all sections
+  renderTraits();
+  renderCareerMatches();
+  renderAllCareers();
+  renderCareerSelectorPills();
+  setRoadmapCareer(careerMatches[0]);
+
+  // Activate first tab
+  switchTab('traits', document.querySelector('.tab-btn'));
+}
+
+/* Band helper */
+function band(pct) { return pct >= 70 ? 'high' : pct >= 40 ? 'medium' : 'low'; }
+function bandLabel(b) { return {high:'Strong',medium:'Moderate',low:'Developing'}[b]; }
+function bandStyle(b) {
+  return {
+    high:  {bg:'#E3EBD9',color:'#4A5E34'},
+    medium:{bg:'#FDF5DF',color:'#8B6914'},
+    low:   {bg:'#FDF0E6',color:'#8B5316'},
+  }[b];
+}
+
+function renderTraits() {
+  const grid = document.getElementById('traits-grid');
+  const bars = document.getElementById('overview-bars');
+  grid.innerHTML = '';
+  bars.innerHTML = '';
+
+  const traitOrder = ['creativity','problemSolving','communication','discipline'];
+  const CIRC = 2 * Math.PI * 44; // r=44
+
+  traitOrder.forEach((key,i) => {
+    const pct = traitScores[key];
+    const meta = TRAIT_META[key];
+    const b = band(pct);
+    const bs = bandStyle(b);
+    const desc = TRAIT_DESCRIPTIONS[key][b];
+
+    // Ring card
+    const card = document.createElement('div');
+    card.className = 'card trait-card';
+    const offset = CIRC - (pct / 100) * CIRC;
+    card.innerHTML = `
+      <div class="ring-wrap">
+        <svg width="110" height="110" viewBox="0 0 110 110">
+          <circle class="ring-track" cx="55" cy="55" r="44"/>
+          <circle class="ring-fill" cx="55" cy="55" r="44"
+            stroke="${meta.color}"
+            stroke-dasharray="${CIRC}"
+            stroke-dashoffset="${CIRC}"
+            id="ring-${key}"/>
+        </svg>
+        <div class="ring-center">
+          <span class="ring-icon" style="color:${meta.color}">${meta.icon}</span>
+          <span class="ring-pct" id="rpct-${key}">0%</span>
+        </div>
+      </div>
+      <div class="trait-card-label">${meta.label}</div>
+      <span class="trait-band" style="background:${bs.bg};color:${bs.color}">${bandLabel(b)}</span>
+      <p class="trait-desc">${desc}</p>
+    `;
+    grid.appendChild(card);
+
+    // Animate ring after slight delay
+    setTimeout(() => {
+      const ring = document.getElementById('ring-' + key);
+      if (ring) ring.style.strokeDashoffset = offset;
+      // Count-up pct
+      const pctEl = document.getElementById('rpct-' + key);
+      let n = 0;
+      const step = pct / 40;
+      const iv = setInterval(() => {
+        n = Math.min(pct, n + step);
+        if (pctEl) pctEl.textContent = Math.round(n) + '%';
+        if (n >= pct) clearInterval(iv);
+      }, 25);
+    }, 350 + i * 80);
+
+    // Overview bar
+    const row = document.createElement('div');
+    row.className = 'overview-row';
+    row.innerHTML = `
+      <div class="overview-label">${meta.label}</div>
+      <div class="overview-track"><div class="overview-fill" id="ob-${key}" style="background:${meta.color}"></div></div>
+      <div class="overview-pct">${pct}%</div>`;
+    bars.appendChild(row);
+    setTimeout(() => {
+      const f = document.getElementById('ob-' + key);
+      if (f) f.style.width = pct + '%';
+    }, 500 + i * 100);
+  });
+}
+
+function renderCareerMatches() {
+  const container = document.getElementById('match-bars');
+  container.innerHTML = '';
+  const top6 = careerMatches.slice(0,6);
+
+  top6.forEach((career,i) => {
+    const barColor = BAR_COLORS[i] || '#6F7F5B';
+    const row = document.createElement('div');
+    row.className = 'match-row';
+    row.innerHTML = `
+      <div class="match-info">
+        <span class="match-emoji">${career.emoji}</span>
+        <div>
+          <div class="match-name">${career.title}</div>
+          <div class="match-field">${career.field}</div>
+        </div>
+      </div>
+      <div class="match-track">
+        <div class="match-fill" id="mf-${career.id}" style="background:${barColor}">
+          ${career.score > 30 ? `<span class="match-fill-label" style="color:${i<3?'#fff':'#2F3429'}">${career.score}%</span>` : ''}
+        </div>
+      </div>
+      <div class="match-score-label">${career.score}%</div>
+    `;
+    container.appendChild(row);
+    setTimeout(() => {
+      const fill = document.getElementById('mf-' + career.id);
+      if (fill) fill.style.width = career.score + '%';
+    }, 500 + i * 100);
+  });
+}
+
+function renderAllCareers() {
+  const grid = document.getElementById('all-careers-grid');
+  grid.innerHTML = '';
+  careerMatches.forEach((career,i) => {
+    const div = document.createElement('div');
+    div.className = 'card career-item' + (i === 0 ? ' top-match' : '');
+    div.innerHTML = `
+      <span class="ci-emoji">${career.emoji}</span>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px">
+          <div class="ci-name">${career.title}</div>
+          ${i === 0 ? '<span style="font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#E3EBD9;color:#4A5E34">#1</span>' : ''}
+        </div>
+        <div class="ci-field">${career.field}</div>
+        <div class="ci-bar-track"><div class="ci-bar-fill" id="cib-${career.id}"></div></div>
+        <div class="ci-score">${career.score}% match</div>
+      </div>
+    `;
+    div.onclick = () => {
+      switchTab('roadmap', document.querySelectorAll('.tab-btn')[2]);
+      setRoadmapCareer(career);
+    };
+    grid.appendChild(div);
+    setTimeout(() => {
+      const f = document.getElementById('cib-' + career.id);
+      if (f) f.style.width = career.score + '%';
+    }, 600 + i * 50);
+  });
+}
+
+function renderCareerSelectorPills() {
+  const wrap = document.getElementById('career-selector-pills');
+  wrap.innerHTML = '';
+  careerMatches.slice(0,6).forEach((career) => {
+    const btn = document.createElement('button');
+    btn.className = 'cs-pill' + (selectedRoadmapCareer?.id === career.id ? ' active' : '');
+    btn.id = 'csp-' + career.id;
+    btn.innerHTML = `<span>${career.emoji}</span> ${career.title}`;
+    btn.onclick = () => setRoadmapCareer(career);
+    wrap.appendChild(btn);
+  });
+}
+
+function setRoadmapCareer(career) {
+  selectedRoadmapCareer = career;
+
+  // Update pills
+  document.querySelectorAll('.cs-pill').forEach(p => p.classList.remove('active'));
+  const activePill = document.getElementById('csp-' + career.id);
+  if (activePill) activePill.classList.add('active');
+
+  // Render roadmap
+  generateRoadmap(career);
+}
+
+function generateRoadmap(career) {
+  const container = document.getElementById('roadmap-content');
+  container.innerHTML = `
+    <div class="roadmap-header">
+      <div>
+        <div class="roadmap-title">Your path to becoming a ${career.title}</div>
+        <p class="roadmap-sub">A practical step-by-step guide based on your personality match.</p>
+      </div>
+      <div class="roadmap-career-badge">
+        <span style="font-size:1.4rem">${career.emoji}</span>
+        <span>${career.title}</span>
+      </div>
+    </div>
+    <div class="roadmap-steps" id="rm-steps"></div>
+    <div class="roadmap-footer">💡 This roadmap is a general guide. Timelines vary — what matters most is consistent forward motion.</div>
+  `;
+
+  const stepsWrap = document.getElementById('rm-steps');
+  career.roadmap.forEach((step,i) => {
+    const isLast = i === career.roadmap.length - 1;
+    const div = document.createElement('div');
+    div.className = 'rm-step';
+    div.innerHTML = `
+      <div class="rm-spine">
+        <div class="rm-node">${step.step}</div>
+        ${!isLast ? '<div class="rm-line"></div>' : ''}
+      </div>
+      <div class="rm-content">
+        <div class="rm-title">${step.title}</div>
+        <p class="rm-desc">${step.desc}</p>
+        ${step.exam ? `<div class="rm-exam">📋 Exam required: ${step.exam}</div>` : ''}
+      </div>
+    `;
+    stepsWrap.appendChild(div);
+
+    // Staggered fade-in
+    setTimeout(() => div.classList.add('visible'), 100 + i * 180);
+  });
+}
+
+/* ──────────────────────────────────────────
+   TABS
+────────────────────────────────────────── */
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('tab-' + name)?.classList.add('active');
+}
+
+/* ──────────────────────────────────────────
+   RESTART
+────────────────────────────────────────── */
+function restartQuiz() {
+  currentQ = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  selectedAnswer = null;
+  showScreen('quiz');
+  loadQuestion();
+}
+
+/* ──────────────────────────────────────────
+   INIT
+────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  // ── STRUCTURAL REPAIR ────────────────────────────────────────────────────
+  // Guard against a missing </div> on .trait-tracker in the HTML source.
+  // When that tag is unclosed, the browser nests #screen-analyzing and
+  // #screen-results INSIDE #screen-quiz in the DOM. Effect: showScreen() sets
+  // #screen-quiz to display:none, which forces all its children invisible too —
+  // so the analyzing/results screens can never appear even when they have
+  // .active, because their parent is hidden. This repair detects that nesting
+  // and moves both screens to <body> level before any user interaction.
+  ['screen-analyzing', 'screen-results'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.closest('#screen-quiz')) {
+      document.body.appendChild(el);
+    }
+  });
+  // ── END STRUCTURAL REPAIR ────────────────────────────────────────────────
+
+  // Nav quiz button
+  document.querySelectorAll('[onclick*="quiz"]').forEach(el => {
+    if (el.tagName === 'BUTTON' && el.classList.contains('nav-cta')) {
+      el.addEventListener('click', () => { startQuiz(); });
+    }
+  });
+
+  // Start quiz buttons
+  document.querySelectorAll('[onclick="showScreen(\'quiz\')"]').forEach(el => {
+    el.setAttribute('onclick', '');
+    el.addEventListener('click', startQuiz);
+  });
+
+  // Pre-load question 1
+  loadQuestion();
+});
+</script>
+</body>
+</html>
